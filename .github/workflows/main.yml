@@ -20,11 +20,19 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Build debug APK
-        run: gradle assembleDebug --no-daemon
+      - name: Find project and build debug APK
+        run: |
+          FILE=$(find . -name settings.gradle -not -path './.git/*' | head -n 1)
+          if [ -z "$FILE" ]; then
+            echo "::error::settings.gradle не найден. Распакуйте LogReader.zip и загрузите в репозиторий его СОДЕРЖИМОЕ (папки app, файлы settings.gradle, build.gradle), а не сам zip."
+            ls -R | head -50
+            exit 1
+          fi
+          cd "$(dirname "$FILE")"
+          gradle assembleDebug --no-daemon
 
       - uses: actions/upload-artifact@v4
         with:
           name: LogReader-debug-apk
-          path: app/build/outputs/apk/debug/*.apk
+          path: '**/build/outputs/apk/debug/*.apk'
           if-no-files-found: error
