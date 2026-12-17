@@ -22,6 +22,9 @@ jobs:
 
       - name: Find project and build debug APK
         run: |
+          if [ -z "$(find . -name settings.gradle -not -path './.git/*' | head -n 1)" ] && [ -f LogReader.zip ]; then
+            mkdir -p unpacked && unzip -q LogReader.zip -d unpacked
+          fi
           FILE=$(find . -name settings.gradle -not -path './.git/*' | head -n 1)
           if [ -z "$FILE" ]; then
             echo "::error::settings.gradle не найден. Распакуйте LogReader.zip и загрузите в репозиторий его СОДЕРЖИМОЕ (папки app, файлы settings.gradle, build.gradle), а не сам zip."
